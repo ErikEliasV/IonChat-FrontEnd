@@ -20,8 +20,9 @@ export function MessageList({ channel }: MessageListProps) {
     hasMoreByChannel,
   } = useChatStore();
 
-  const messages = messagesByChannel[channel.id] || [];
-  const hasMore = hasMoreByChannel[channel.id] ?? false;
+  const channelId = channel.id || "";
+  const messages = channelId ? messagesByChannel[channelId] || [] : [];
+  const hasMore = channelId ? hasMoreByChannel[channelId] ?? false : false;
 
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const topObserverRef = useRef<HTMLDivElement>(null);
@@ -30,25 +31,28 @@ export function MessageList({ channel }: MessageListProps) {
 
   // Initial load
   useEffect(() => {
-    loadMessages(channel.id);
-  }, [channel.id, loadMessages]);
+    if (channelId) {
+      loadMessages(channelId);
+    }
+  }, [channelId, loadMessages]);
 
   // Scroll to bottom on initial load
   useEffect(() => {
     if (!isLoading && messages.length > 0) {
       bottomRef.current?.scrollIntoView({ behavior: "instant" });
     }
-  }, [channel.id, isLoading]);
+  }, [channelId, isLoading]);
 
   // Infinite scroll up observer
   useEffect(() => {
+    if (!channelId) return;
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries[0].isIntersecting && hasMore && !isLoadingMore && !isLoading) {
           if (scrollContainerRef.current) {
             prevHeightRef.current = scrollContainerRef.current.scrollHeight;
           }
-          loadMoreMessages(channel.id).then(() => {
+          loadMoreMessages(channelId).then(() => {
             // Restore scroll position after prepending older messages
             if (scrollContainerRef.current) {
               const newHeight = scrollContainerRef.current.scrollHeight;
@@ -69,7 +73,7 @@ export function MessageList({ channel }: MessageListProps) {
     return () => {
       if (currentRef) observer.unobserve(currentRef);
     };
-  }, [channel.id, hasMore, isLoadingMore, isLoading, loadMoreMessages]);
+  }, [channelId, hasMore, isLoadingMore, isLoading, loadMoreMessages]);
 
   // Map messages by ID for fast reply lookups
   const messageMap = new Map(messages.map((m) => [m.id, m]));
@@ -124,7 +128,7 @@ export function MessageList({ channel }: MessageListProps) {
               key={message.id}
               message={message}
               previousMessage={prevMsg}
-              channelId={channel.id}
+              channelId={channelId}
               repliedMessage={repliedMsg}
             />
           );

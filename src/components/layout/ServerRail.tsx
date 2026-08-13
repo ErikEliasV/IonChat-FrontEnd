@@ -62,7 +62,7 @@ export function ServerRail() {
       <div className="flex flex-1 w-full flex-col items-center space-y-2 overflow-y-auto no-scrollbar">
         {servers.map((server) => {
           const isActive = currentServerId === server.id;
-          const initials = server.name
+          const initials = (server.name || "Servidor")
             .split(" ")
             .map((w) => w[0])
             .join("")
@@ -84,7 +84,7 @@ export function ServerRail() {
               />
 
               <button
-                onClick={() => handleServerClick(server.id)}
+                onClick={() => server.id && handleServerClick(server.id)}
                 className={`flex h-12 w-12 items-center justify-center overflow-hidden font-semibold transition-all duration-200 ${
                   isActive
                     ? "rounded-[16px] bg-ion-600 text-white shadow-lg shadow-ion-600/30"

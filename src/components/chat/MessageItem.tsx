@@ -55,12 +55,13 @@ export function MessageItem({
   );
 
   const handleStartEdit = () => {
+    if (!message.id) return;
     setEditContent(message.content || "");
     setEditingMessageId(message.id);
   };
 
   const handleSaveEdit = async () => {
-    if (!editContent.trim()) return;
+    if (!editContent.trim() || !message.id) return;
     try {
       await editMessage(channelId, message.id, editContent.trim());
     } catch {}
@@ -76,6 +77,7 @@ export function MessageItem({
   };
 
   const handleDelete = async () => {
+    if (!message.id) return;
     if (confirm("Tem certeza que deseja excluir esta mensagem?")) {
       setIsDeleting(true);
       try {
