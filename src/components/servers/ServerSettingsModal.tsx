@@ -66,7 +66,8 @@ export function ServerSettingsModal() {
     message: string;
   } | null>(null);
 
-  if (!currentServer) return null;
+  if (!currentServer || !currentServer.id) return null;
+  const serverId = currentServer.id;
   const isOwner = user?.id === currentServer.ownerId;
 
   // Handle Save Server Name
@@ -75,7 +76,7 @@ export function ServerSettingsModal() {
     setIsLoading(true);
     setFeedback(null);
     try {
-      await serverApi.updateServer(currentServer.id, {
+      await serverApi.updateServer(serverId, {
         name: serverName.trim(),
       });
       await loadMyServers();
@@ -98,7 +99,7 @@ export function ServerSettingsModal() {
     ) {
       setIsLoading(true);
       try {
-        await serverApi.deleteServer(currentServer.id);
+        await serverApi.deleteServer(serverId);
         await loadMyServers();
         closeModal();
         selectServer(null);
@@ -137,7 +138,7 @@ export function ServerSettingsModal() {
     setFeedback(null);
     try {
       if (isCreatingRole) {
-        const created = await roleApi.createRole(currentServer.id, {
+        const created = await roleApi.createRole(serverId, {
           name: roleName.trim(),
           color: roleColor,
           permissions: Number(rolePermissions),
@@ -148,7 +149,7 @@ export function ServerSettingsModal() {
         setFeedback({ type: "success", message: "Cargo criado com sucesso!" });
       } else if (selectedRole?.id) {
         const updated = await roleApi.updateRole(
-          currentServer.id,
+          serverId,
           selectedRole.id,
           {
             name: roleName.trim(),
@@ -173,7 +174,7 @@ export function ServerSettingsModal() {
     if (confirm("Tem certeza que deseja excluir este cargo?")) {
       setIsLoading(true);
       try {
-        await roleApi.deleteRole(currentServer.id, roleId);
+        await roleApi.deleteRole(serverId, roleId);
         await refreshRoles();
         setSelectedRole(roles.find((r) => r.id !== roleId) || null);
         setFeedback({ type: "success", message: "Cargo excluído!" });
@@ -197,7 +198,7 @@ export function ServerSettingsModal() {
   const handleDeleteChannel = async (channelId: string) => {
     if (confirm("Tem certeza que deseja excluir este canal?")) {
       try {
-        await channelApi.deleteChannel(currentServer.id, channelId);
+        await channelApi.deleteChannel(serverId, channelId);
         await refreshChannels();
       } catch {}
     }
@@ -207,7 +208,7 @@ export function ServerSettingsModal() {
   const handleDeleteCategory = async (catId: string) => {
     if (confirm("Tem certeza que deseja excluir esta categoria?")) {
       try {
-        await channelApi.deleteCategory(currentServer.id, catId);
+        await channelApi.deleteCategory(serverId, catId);
         await refreshCategories();
       } catch {}
     }
@@ -217,7 +218,7 @@ export function ServerSettingsModal() {
   const handleKickMember = async (userId: string) => {
     if (confirm("Deseja realmente expulsar este membro do servidor?")) {
       try {
-        await serverApi.kickMember(currentServer.id, userId);
+        await serverApi.kickMember(serverId, userId);
         await refreshMembers();
       } catch (err: any) {
         alert(err?.message || "Erro ao expulsar membro.");
@@ -230,7 +231,7 @@ export function ServerSettingsModal() {
     const reason = prompt("Motivo do banimento (opcional):");
     if (reason !== null) {
       try {
-        await serverApi.banMember(currentServer.id, userId, reason || undefined);
+        await serverApi.banMember(serverId, userId, reason || undefined);
         await refreshMembers();
       } catch (err: any) {
         alert(err?.message || "Erro ao banir membro.");

@@ -59,7 +59,7 @@ export function ChatView() {
     };
   }, [channelId, onIncomingMessage, onMessageEdited, onMessageDeleted]);
 
-  if (!currentChannel) {
+  if (!currentChannel || !currentChannel.id) {
     return (
       <div className="flex h-full flex-col items-center justify-center text-zinc-500 select-none">
         <Hash className="mb-2 h-10 w-10 text-zinc-600" />
@@ -76,7 +76,7 @@ export function ChatView() {
       {/* Message Composer */}
       <MessageComposer
         channelId={currentChannel.id}
-        channelName={currentChannel.name}
+        channelName={currentChannel.name || "canal"}
       />
     </div>
   );

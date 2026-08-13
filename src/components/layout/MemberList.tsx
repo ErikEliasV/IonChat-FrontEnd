@@ -23,7 +23,7 @@ export function MemberList() {
 
   members.forEach((m) => {
     // If user id is in onlineUserIds set, mark online
-    if (onlineUserIds.has(m.userId)) {
+    if (m.userId && onlineUserIds.has(m.userId)) {
       onlineMembers.push(m);
     } else {
       // Default members who joined are active in prototype/demo if not explicitly offline
@@ -61,7 +61,9 @@ export function MemberList() {
                     {member.displayName || member.nickname || member.username}
                   </span>
                   {isOwner && (
-                    <Crown className="h-3.5 w-3.5 shrink-0 text-amber-400" title="Proprietário" />
+                    <span title="Proprietário">
+                      <Crown className="h-3.5 w-3.5 shrink-0 text-amber-400" />
+                    </span>
                   )}
                 </div>
               </button>

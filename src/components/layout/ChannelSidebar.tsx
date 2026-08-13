@@ -23,6 +23,8 @@ import {
   LogOut,
   FolderPlus,
 } from "lucide-react";
+import { useVoiceStore } from "@/stores/voiceStore";
+import { ActiveCallBar } from "@/components/voice/ActiveCallBar";
 import type { Channel } from "@/types";
 
 export function ChannelSidebar() {
@@ -38,6 +40,12 @@ export function ChannelSidebar() {
 
   const { user } = useAuthStore();
   const { openModal, activeTab, setActiveTab } = useUIStore();
+  const {
+    isMuted: voiceIsMuted,
+    isDeafened: voiceIsDeafened,
+    toggleMute: voiceStoreMute,
+    toggleDeafen: voiceStoreDeafen,
+  } = useVoiceStore();
 
   const [isServerMenuOpen, setIsServerMenuOpen] = useState(false);
   const [isStatusPickerOpen, setIsStatusPickerOpen] = useState(false);
@@ -62,7 +70,7 @@ export function ChannelSidebar() {
   };
 
   const handleChannelClick = (channel: Channel) => {
-    selectChannel(channel.id);
+    selectChannel(channel.id || null);
     if (channel.type === "VOICE") {
       setActiveTab("voice");
     } else {
@@ -222,13 +230,14 @@ export function ChannelSidebar() {
 
             {/* Categorized Channels */}
             {channelsByCategory.map(({ category, channels: catChannels }) => {
-              const isCollapsed = collapsedCategories[category.id];
+              const catId = category.id || "";
+              const isCollapsed = catId ? collapsedCategories[catId] : false;
               return (
-                <div key={category.id} className="space-y-0.5">
+                <div key={catId || category.name} className="space-y-0.5">
                   {/* Category Header */}
                   <div className="group flex items-center justify-between px-1 py-1 text-[11px] font-bold uppercase tracking-wider text-zinc-500 hover:text-zinc-300">
                     <button
-                      onClick={() => toggleCategory(category.id)}
+                      onClick={() => catId && toggleCategory(catId)}
                       className="flex items-center gap-1 truncate"
                     >
                       <ChevronDown
@@ -243,7 +252,7 @@ export function ChannelSidebar() {
                         onClick={() =>
                           openModal("create-channel", {
                             serverId: currentServerId,
-                            categoryId: category.id,
+                            categoryId: catId,
                           })
                         }
                         className="opacity-0 group-hover:opacity-100 hover:text-white"
@@ -295,6 +304,9 @@ export function ChannelSidebar() {
         <UserStatusPicker onClose={() => setIsStatusPickerOpen(false)} />
       )}
 
+      {/* Active Call Widget */}
+      <ActiveCallBar />
+
       {/* Bottom User Bar */}
       <div className="flex h-14 items-center justify-between bg-[#08090d] px-2.5 border-t border-zinc-900">
         {/* User Info with Avatar & Status */}
@@ -321,27 +333,27 @@ export function ChannelSidebar() {
         {/* Quick Actions */}
         <div className="flex items-center gap-0.5 text-zinc-400">
           <button
-            onClick={() => setIsMuted(!isMuted)}
+            onClick={() => voiceStoreMute()}
             className={`rounded-md p-1.5 transition-colors ${
-              isMuted
+              voiceIsMuted
                 ? "text-rose-400 bg-rose-500/10 hover:bg-rose-500/20"
                 : "hover:bg-zinc-800 hover:text-zinc-200"
             }`}
-            title={isMuted ? "Desmutar Microfone" : "Mutar Microfone"}
+            title={voiceIsMuted ? "Desmutar Microfone" : "Mutar Microfone"}
           >
-            {isMuted ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+            {voiceIsMuted ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
           </button>
 
           <button
-            onClick={() => setIsDeafened(!isDeafened)}
+            onClick={() => voiceStoreDeafen()}
             className={`rounded-md p-1.5 transition-colors ${
-              isDeafened
+              voiceIsDeafened
                 ? "text-rose-400 bg-rose-500/10 hover:bg-rose-500/20"
                 : "hover:bg-zinc-800 hover:text-zinc-200"
             }`}
-            title={isDeafened ? "Desativar Ensurdecer" : "Ensurdecer Áudio"}
+            title={voiceIsDeafened ? "Desativar Ensurdecer" : "Ensurdecer Áudio"}
           >
-            {isDeafened ? (
+            {voiceIsDeafened ? (
               <VolumeX className="h-4 w-4" />
             ) : (
               <Headphones className="h-4 w-4" />

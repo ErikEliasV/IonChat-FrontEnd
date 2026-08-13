@@ -431,7 +431,8 @@ export function FriendsView() {
             ) : (
               <div className="space-y-2">
                 {displayedList.map(({ friendship, otherUser }) => {
-                  if (!otherUser) return null;
+                  const targetId = otherUser?.id;
+                  if (!otherUser || !targetId) return null;
                   return (
                     <div
                       key={friendship.id}
@@ -458,14 +459,14 @@ export function FriendsView() {
                       <div className="flex items-center gap-2">
                         {friendsTab === "blocked" ? (
                           <button
-                            onClick={() => handleUnblockUser(otherUser.id)}
+                            onClick={() => handleUnblockUser(targetId)}
                             className="rounded-lg bg-zinc-800 px-3 py-1.5 text-xs font-semibold text-zinc-200 hover:bg-zinc-700 transition-colors"
                           >
                             Desbloquear
                           </button>
                         ) : (
                           <button
-                            onClick={() => handleBlockUser(otherUser.id)}
+                            onClick={() => handleBlockUser(targetId)}
                             className="flex h-8 w-8 items-center justify-center rounded-full bg-zinc-800 text-zinc-400 hover:bg-rose-500/20 hover:text-rose-400 transition-colors"
                             title="Bloquear Usuário"
                           >
